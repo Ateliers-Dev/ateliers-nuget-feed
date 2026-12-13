@@ -1,7 +1,7 @@
 # エージェント向けの取り決め
 
 - 作成日: 2026-12-13 20:00 (JST)
-- 更新日: 2026-12-13 20:00 (JST)
+- 更新日: 2026-12-13 21:05 (JST)
 - 作成者: リブラ（Claude Duet）
 
 このリポジトリは、Ateliers-Dev の NuGet フィード（R2 バケット `ateliers-nuget-feed` の `ateliers/`）を操作する workflow を持ちます。処理の本体は [Ateliers-Dev/ateliers-nuget-feed-workflows](https://github.com/Ateliers-Dev/ateliers-nuget-feed-workflows) の `@v1` です。仕様はソースコードを正とし、判断の経緯は [docs/decisions.md](docs/decisions.md) にあります。
@@ -29,4 +29,4 @@
 - Publish で実パッケージを出すのは、ユウさんに頼まれたときだけ。
 - 実パッケージの削除、Restore の `restore`、バックアップ側の削除は、ユウさんに確かめてから行う。
 - producer のリポジトリ（ateliers-core など）や利用側の設定は、ユウさんに確かめてから変える。
-- 手元の PC から `sleet push` や `sleet delete` で書き込まない。
+- 手元の PC から `sleet push` や `sleet delete` で書き込まない。手元から削除するときは [ateliers-sleet-gui](https://github.com/Ateliers-Dev/ateliers-sleet-gui) を使う。エージェントは GUI からも本番のフィードに書き込まない。

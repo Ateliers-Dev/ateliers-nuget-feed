@@ -1,7 +1,7 @@
 # 決定記録
 
 - 作成日: 2026-12-13 20:00 (JST)
-- 更新日: 2026-12-13 20:00 (JST)
+- 更新日: 2026-12-13 21:05 (JST)
 - 作成者: リブラ（Claude Duet）
 
 R2＋Sleet の NuGet フィードを、旧正式設計（legacy-template-nuget-feed、legacy-ateliers-nuget-feed、legacy-atelier-yuu-nuget-feed、ateliers-poc-sleet の docs）から作り直したときの判断をまとめます。
@@ -44,7 +44,8 @@ R2＋Sleet の NuGet フィードを、旧正式設計（legacy-template-nuget-f
 | r2.dev の制限 | Cloudflare は r2.dev を開発用とし、レート制限がある | 知っている人だけが使う配布なので当面は足りる見込み | restore が 429 などで失敗するようになったとき |
 | 資格情報が2つのフィードで共通 | 1つの R2 トークンを両方のリポジトリに置いているので、どちらのリポジトリからでも両方のフォルダとバックアップを書き換えられる | ID の接頭辞と他フィードとの重複を workflow で確かめる。フォルダはそれぞれの `feed.config.json` で固定 | 別の人が片方を運用するようになったとき |
 | ロックの共有 | `.feedlock` はバケット直下に1つで、ジョブが途中で強制終了すると両方のフィードの書き込みが止まる | [運用手順](operations.md) の「ロックが残ったとき」で解除する | 解除が頻繁に要るようになったとき |
-| 手元からの書き込み | 手元の PC から Sleet で書き込むと、Actions の直列化の外になる | 手元からは書き込まない取り決め（AGENTS.md） | なし |
+| 手元からの書き込み | 手元の PC から Sleet で書き込むと、Actions の concurrency の外になる | 手元からの書き込みは ateliers-sleet-gui の削除だけにする（AGENTS.md）。GUI も Sleet のロックを取るので、Actions のジョブと同時には書き込まない | なし |
+| GUI での削除の記録 | ateliers-sleet-gui での削除は Actions の実行記録に残らない | 実パッケージの削除はユウさんが確かめてから行い、必要ならメモを残す | 削除の履歴をあとから追う必要が出たとき |
 | バックアップの置き場所 | バックアップも同じ Cloudflare アカウントの R2 にある。アカウントごと失うと戻せない | 元のパッケージは producer 側のソースから作り直せる | 作り直せないパッケージを置くようになったとき |
 | URL とバケット名が分かる | README にバケット名を書いている。公開 URL も ateliers-core などから辿れる | 「積極的には広めない」程度の扱いで、隠すことは目的にしない（12/13 決定）。書き込みは資格情報で守る | なし |
 | 公開元は公開リポジトリだけ | Publish は Actions の既定のトークンで取り出すので、private のリポジトリからは pack できない | 今の producer はすべて公開 | private の producer を載せたくなったとき |
