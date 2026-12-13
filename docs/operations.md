@@ -1,7 +1,7 @@
 # 運用手順
 
 - 作成日: 2026-12-13 15:15 (JST)
-- 更新日: 2026-12-13 21:05 (JST)
+- 更新日: 2026-12-13 22:35 (JST)
 - 作成者: リブラ（Claude Duet）
 
 Ateliers-Dev（このリポジトリ、`ateliers/`）と Atelier Yuu（Yuu503/atelier-yuu-nuget-feed、`atelier-yuu/`）で手順は同じです。以下はこのリポジトリの例で、Atelier Yuu 側ではフォルダ名を `atelier-yuu` に読み替えます。
@@ -32,7 +32,7 @@ Ateliers-Dev（このリポジトリ、`ateliers/`）と Atelier Yuu（Yuu503/at
 
 Windows では [ateliers-sleet-gui](https://github.com/Ateliers-Dev/ateliers-sleet-gui) でも、フィードの一覧を見て1つの版を削除できます。
 
-1. R2 の資格情報（`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_PUBLIC_BASE_URI`）をユーザー環境変数に入れておくか、画面で入れる。画面で入れた値は保存されない。
+1. R2 の資格情報を画面で入れる。「環境変数に保存」を押すと、`ATELIERS_R2_ACCOUNT_ID` などの `ATELIERS_` で始まるユーザー環境変数に保存され、次の起動から読み込まれる（名前の一覧は GUI の README）。押さなければ保存されない。
 2. フォルダ（`ateliers` か `atelier-yuu`）を選んで「一覧を読む」。
 3. 版を選んで「選んだ版を削除」を押し、確認欄に `ID@バージョン` を入れる。削除後に取得できないことを GUI が確かめる。
 
