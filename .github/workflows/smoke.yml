@@ -13,6 +13,6 @@ permissions:
 
 jobs:
   smoke:
-    uses: Ateliers-Dev/template-nuget-feed/.github/workflows/sleet-feed.yml@v1
+    uses: Ateliers-Dev/template-nuget-feed/.github/workflows/sleet-feed.yml@main
     with:
       operation: smoke
