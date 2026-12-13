@@ -18,3 +18,8 @@ jobs:
     uses: Ateliers-Dev/template-nuget-feed/.github/workflows/sleet-feed.yml@main
     with:
       operation: backup
+    secrets:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_PUBLIC_BASE_URI: ${{ secrets.R2_PUBLIC_BASE_URI }}
