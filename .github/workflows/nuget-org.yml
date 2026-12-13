@@ -33,10 +33,13 @@ jobs:
       - uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v5.0.0
         with:
           dotnet-version: 10.0.x
-      - name: pack
+      - name: build と pack
         env:
           PROJECT: ${{ inputs.project }}
-        run: dotnet pack "$PROJECT" --configuration Release --output out
+        # GeneratePackageOnBuild のプロジェクトでも NU5026 にならないよう、build してから pack する
+        run: |
+          dotnet build "$PROJECT" --configuration Release
+          dotnet pack "$PROJECT" --configuration Release --no-build --output out
       - name: nuget.org に push
         env:
           NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}

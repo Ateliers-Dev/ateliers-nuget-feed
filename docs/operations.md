@@ -1,7 +1,7 @@
 # 運用手順
 
 - 作成日: 2026-12-13 15:15 (JST)
-- 更新日: 2026-12-13 15:15 (JST)
+- 更新日: 2026-12-13 20:00 (JST)
 - 作成者: リブラ（Claude Duet）
 
 Ateliers-Dev（このリポジトリ、`ateliers/`）と Atelier Yuu（Yuu503/atelier-yuu-nuget-feed、`atelier-yuu/`）で手順は同じです。以下はこのリポジトリの例で、Atelier Yuu 側ではフォルダ名を `atelier-yuu` に読み替えます。
@@ -66,6 +66,47 @@ R2 の API トークンを作り直すとき（漏れた疑いがあるときも
 3. 両方のリポジトリで **Smoke test** を実行し、通ることを確かめる。
 4. Cloudflare で古いトークンを削除する。
 
+## うまくいかないときの切り分け
+
+| 見えたこと | 原因として多いもの | 対処 |
+| --- | --- | --- |
+| 「Environment r2-production の Secret が足りません」 | Environment の Secret が欠けている、または呼び出し側の workflow で Secret を名前で渡していない | Environment の Secret 4件を確かめる。workflow の `secrets:` に4つとも書かれているか確かめる |
+| 「R2_PUBLIC_BASE_URI は https:// で始まり / で終わる URL にしてください」 | 公開 URL の末尾の `/` が抜けている、またはフォルダ名まで入れている | r2.dev の URL を末尾 `/` 付き、フォルダなしで入れ直す |
+| 「このフィードに載せられない ID です」「ほかのフィード（…）にすでにあります」 | 接頭辞の取り決めに合わない ID、または Atelier Yuu 側に同じ ID がある | [接頭辞ルール](package-id-prefix-rules.md) を確かめる。同じ ID は両方に置かない |
+| 「すでに公開済みです」 | 同じ ID とバージョンが公開済み | 上書きはしないので、新しいバージョンで出す |
+| pack で NU5026（dll が見つからない） | 共通処理が古い版を指している | 共通処理は build してから pack する。呼び出し側が `@v1` を参照しているか確かめる |
+| ジョブが Sleet のロック待ちで進まない | もう一方のフィードの書き込み中、または強制終了でロックが残った | 両方のリポジトリの Actions を見て、動いているものがなければ「ロックが残ったとき」の手順で解除する |
+| 「フィードの index.json を確かめられません（HTTP …）」や「匿名で restore できませんでした」 | 公開 URL の誤り、r2.dev の公開アクセスが無効、Cloudflare 側の障害 | Cloudflare で r2.dev の公開が有効か確かめ、`R2_PUBLIC_BASE_URI` を見直してから Smoke test を実行する。未初期化のフィード（404）は Smoke test が初期化する |
+| 匿名 restore が 429 で失敗する | r2.dev のレート制限 | 少し待って再実行する。続くなら独自ドメインの検討を [決定記録](decisions.md) に戻す |
+| 「削除したはずの … を restore できてしまいました」 | 削除自体の失敗、または配信側に古い内容が残っている | ログで delete の結果を見る。削除できていれば数分おいて Smoke test を再実行する |
+| Sleet の validate が失敗する | 途中で止まった書き込みで、index と実体がずれた | ログで欠けているファイルを確かめる。戻す必要があれば、Restore の `restore-drill` で手順が通ることを確かめてから `restore` で直前のバックアップに戻す |
+
+どれにも当たらないときは、失敗した実行のログの `::error::` の行と、Summary の内容から追います。
+
+## Atelier Yuu の間借りの取り決め
+
+Atelier Yuu のフィード（Yuu503/atelier-yuu-nuget-feed）は、Ateliers-Dev のバケット `ateliers-nuget-feed` の `atelier-yuu/` フォルダを間借りしています。
+
+- **置き場所:** Atelier Yuu が書き込むのは `atelier-yuu/` だけ。Ateliers-Dev は `ateliers/` だけ。バックアップも同じフォルダ名で分ける。
+- **パッケージ ID:** Atelier Yuu は `AtelierYuu.` と `Ateliers.` で始まる ID を置ける。Ateliers-Dev は `Ateliers.` だけ。同じ ID は両方に置かない（workflow が他方のフィードを見て拒否する）。
+- **依存の向き:** `Ateliers.` のパッケージは `AtelierYuu.` のパッケージに依存しない。依存は Atelier Yuu から Ateliers-Dev への一方向だけ。
+- **共通処理:** 両方とも ateliers-nuget-feed-workflows の `@v1` を使う。Atelier Yuu 側だけ別の版に固定することもできる。
+- **資格情報:** R2 のトークンは1つを両方の Environment `r2-production` に置いている。更新するときは両方とも入れ替え、両方で Smoke test を通す。
+- **実行の重なり:** 同じリポジトリの中は concurrency で1本ずつ、2つのリポジトリの間は Sleet のロックで1本ずつになる。定期バックアップは30分ずらしている（Ateliers-Dev 03:00、Atelier Yuu 03:30）。
+- **復元:** 復元はそれぞれ自分のフォルダだけを戻す。もう一方のフィードには影響しない。
+- **費用:** R2 の料金は Ateliers-Dev のバケットとしてまとめて扱う。無料枠（保存 10 GB/月など）を超えそうになったら、フォルダごとの使用量を見て相談する。
+- **独立するとき:** Atelier Yuu が自分のバケットを持つ場合は、`atelier-yuu/` をコピーし、公開 URL が変わることを利用側へ知らせる。それまで古いフォルダは消さない。
+
 ## nuget.org への正式版
 
-**Publish to nuget.org** は置いてあるだけで動きません。使い始めるときは、リポジトリ変数 `NUGET_ORG_PUBLISH_ENABLED` を `true` にし、Environment `nuget-org` と Secret `NUGET_API_KEY` を用意します。
+**Publish to nuget.org** は置いてあるだけで動きません。job はリポジトリ変数 `NUGET_ORG_PUBLISH_ENABLED` が `true` のときだけ動きます。
+
+有効にする前にそろえること:
+
+1. **振り分けの決まり:** どのタグや版を nuget.org に出すかを決める（例: `v1.0.0` のようにプレリリース部分のない版だけ）。決めた内容を [決定記録](decisions.md) に足す。
+2. **API キー:** nuget.org で、出すパッケージ ID に絞った push 用のキーを有効期限付きで作る。以前のキー「Ateliers AI MCP Packages」は 2026-12-07 に期限切れになっている。
+3. **Environment `nuget-org`:** 作成して Secret `NUGET_API_KEY` を入れる。公開リポジトリなので、Required reviewers にユウさんを入れて、実行のたびに承認する形にできる。
+4. **ID の持ち主:** nuget.org でその ID の owner が Ateliers 側のアカウントになっているか確かめる。
+5. **利用側:** nuget.org と R2 の両方に同じ ID を置くなら、利用側の Package Source Mapping でその ID を両方のフィードに割り当てる。
+
+そろったら変数 `NUGET_ORG_PUBLISH_ENABLED` を `true` にし、まず1つのパッケージで試します。
