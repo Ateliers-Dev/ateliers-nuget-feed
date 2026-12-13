@@ -1,7 +1,7 @@
 # ateliers-nuget-feed
 
 - 作成日: 2026-12-13 14:23 (JST)
-- 更新日: 2026-12-13 14:23 (JST)
+- 更新日: 2026-12-13 15:15 (JST)
 - 作成者: リブラ（Claude Duet）
 
 Ateliers-Dev の NuGet パッケージ（`Ateliers.` で始まる ID）を、Cloudflare R2 上の Sleet フィードで配布するためのリポジトリです。
@@ -34,3 +34,4 @@ Ateliers-Dev の NuGet パッケージ（`Ateliers.` で始まる ID）を、Clo
 
 - [パッケージ ID の接頭辞ルール](docs/package-id-prefix-rules.md)
 - [利用側の nuget.config](docs/consumer-nuget-config.md)
+- [運用手順](docs/operations.md)
