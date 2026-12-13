@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   delete:
-    uses: Ateliers-Dev/ateliers-nuget-feed-workflows/.github/workflows/sleet-feed.yml@main
+    uses: Ateliers-Dev/ateliers-nuget-feed-workflows/.github/workflows/sleet-feed.yml@v1
     with:
       operation: delete
       package-id: ${{ inputs.package-id }}

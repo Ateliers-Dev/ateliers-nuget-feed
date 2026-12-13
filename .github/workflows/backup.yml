@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   backup:
-    uses: Ateliers-Dev/ateliers-nuget-feed-workflows/.github/workflows/sleet-feed.yml@main
+    uses: Ateliers-Dev/ateliers-nuget-feed-workflows/.github/workflows/sleet-feed.yml@v1
     with:
       operation: backup
     secrets:
