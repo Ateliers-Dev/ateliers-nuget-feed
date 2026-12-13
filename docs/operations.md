@@ -1,7 +1,7 @@
 # 運用手順
 
 - 作成日: 2026-12-13 15:15 (JST)
-- 更新日: 2026-12-13 20:00 (JST)
+- 更新日: 2026-12-13 21:05 (JST)
 - 作成者: リブラ（Claude Duet）
 
 Ateliers-Dev（このリポジトリ、`ateliers/`）と Atelier Yuu（Yuu503/atelier-yuu-nuget-feed、`atelier-yuu/`）で手順は同じです。以下はこのリポジトリの例で、Atelier Yuu 側ではフォルダ名を `atelier-yuu` に読み替えます。
@@ -27,6 +27,16 @@ Ateliers-Dev（このリポジトリ、`ateliers/`）と Atelier Yuu（Yuu503/at
 2. 削除後に取得できないことまで確かめて終わる。
 
 削除しても、その版を使っている利用側は restore できなくなります。実パッケージを消す前に、使っているところがないか確かめてください。
+
+### GUI で一覧を見る・削除する
+
+Windows では [ateliers-sleet-gui](https://github.com/Ateliers-Dev/ateliers-sleet-gui) でも、フィードの一覧を見て1つの版を削除できます。
+
+1. R2 の資格情報（`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_PUBLIC_BASE_URI`）をユーザー環境変数に入れておくか、画面で入れる。画面で入れた値は保存されない。
+2. フォルダ（`ateliers` か `atelier-yuu`）を選んで「一覧を読む」。
+3. 版を選んで「選んだ版を削除」を押し、確認欄に `ID@バージョン` を入れる。削除後に取得できないことを GUI が確かめる。
+
+GUI も Sleet の `.feedlock` を取ってから書き込むので、Actions のジョブとは同時に書き込みません。GUI での削除は Actions の実行記録に残らないので、実パッケージを消したときは、どこかにメモを残してください。
 
 ## 動作を確かめる
 
@@ -55,7 +65,7 @@ export AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=...
 sleet unlock --config none
 ```
 
-手元から書き込み（push や delete）はしないでください。直列化は Actions の concurrency で保っているので、手元からの書き込みはその外になります。
+手元の `sleet` コマンドでは書き込み（push や delete）をしないでください。手元から削除するときは ateliers-sleet-gui を使います。どちらも Sleet のロックは取りますが、`sleet` コマンドは設定を間違えやすく、ID の接頭辞や他フィードとの重複も確かめません。
 
 ## 資格情報を更新する
 
