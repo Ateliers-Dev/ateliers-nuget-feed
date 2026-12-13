@@ -1,7 +1,7 @@
 # ateliers-nuget-feed
 
 - 作成日: 2026-12-13 14:23 (JST)
-- 更新日: 2026-12-13 19:15 (JST)
+- 更新日: 2026-12-13 19:30 (JST)
 - 作成者: リブラ（Claude Duet）
 
 Ateliers-Dev の NuGet パッケージ（`Ateliers.` で始まる ID）を、Cloudflare R2 上の Sleet フィードで配布するためのリポジトリです。
@@ -11,7 +11,7 @@ Ateliers-Dev の NuGet パッケージ（`Ateliers.` で始まる ID）を、Clo
 
 - フィードの実体: R2 バケット `ateliers-nuget-feed` の `ateliers/` フォルダ
 - バックアップ: `ateliers-nuget-feed-backup` の `ateliers/` フォルダ（毎週と手動）
-- 処理の本体: [Ateliers-Dev/ateliers-nuget-feed-workflows](https://github.com/Ateliers-Dev/ateliers-nuget-feed-workflows) の reusable workflow（今は `@main`。v1 タグを作ったら `@v1` に切り替える）
+- 処理の本体: [Ateliers-Dev/ateliers-nuget-feed-workflows](https://github.com/Ateliers-Dev/ateliers-nuget-feed-workflows) の reusable workflow（`@v1` を参照）
 - 設定: `feed.config.json`（秘密ではない値だけ）
 - 資格情報: Environment `r2-production` の Secret 4つ（main ブランチからだけ使える）
 
