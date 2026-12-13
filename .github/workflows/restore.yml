@@ -1,0 +1,32 @@
+name: Restore
+
+# restore: バックアップからフィードへ戻す。確認欄に restore ateliers を入れる。
+# restore-drill: 試験用パッケージだけで、戻せることを一通り確かめる（確認欄は不要）。
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 操作
+        required: true
+        type: choice
+        options:
+          - restore-drill
+          - restore
+      confirm:
+        description: restore のときだけ「restore ateliers」と入れる
+        required: false
+        default: ""
+
+concurrency:
+  group: nuget-feed-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    uses: Ateliers-Dev/template-nuget-feed/.github/workflows/sleet-feed.yml@main
+    with:
+      operation: ${{ inputs.operation }}
+      confirm: ${{ inputs.confirm }}

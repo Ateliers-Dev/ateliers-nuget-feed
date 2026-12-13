@@ -1,0 +1,18 @@
+name: Smoke test
+
+# 試験用パッケージ Ateliers.Feed.Smoke で、公開・匿名 restore・削除・削除後の確認を通す。
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: nuget-feed-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    uses: Ateliers-Dev/template-nuget-feed/.github/workflows/sleet-feed.yml@main
+    with:
+      operation: smoke

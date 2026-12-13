@@ -1,0 +1,39 @@
+name: Publish
+
+# 公開リポジトリのブランチかタグを取り出して pack し、フィードに公開する。
+on:
+  workflow_dispatch:
+    inputs:
+      source-repository:
+        description: 取り出すリポジトリ（owner/name）
+        required: true
+        default: Ateliers-Dev/ateliers-core
+      source-ref:
+        description: ブランチかタグ
+        required: true
+        default: master
+      project:
+        description: pack する csproj
+        required: true
+        default: src/Ateliers.Core/Ateliers.Core.csproj
+      version:
+        description: 版。空なら csproj の版に -preview.<実行番号> を付ける
+        required: false
+        default: ""
+
+concurrency:
+  group: nuget-feed-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    uses: Ateliers-Dev/template-nuget-feed/.github/workflows/sleet-feed.yml@main
+    with:
+      operation: publish
+      source-repository: ${{ inputs.source-repository }}
+      source-ref: ${{ inputs.source-ref }}
+      project: ${{ inputs.project }}
+      version: ${{ inputs.version }}

@@ -1,0 +1,20 @@
+name: Backup
+
+# フィードを ateliers-nuget-feed-backup の ateliers/ へコピーする。毎週月曜 03:00 (JST) と手動。
+on:
+  schedule:
+    - cron: "0 18 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: nuget-feed-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    uses: Ateliers-Dev/template-nuget-feed/.github/workflows/sleet-feed.yml@main
+    with:
+      operation: backup
