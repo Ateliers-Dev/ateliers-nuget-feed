@@ -1,7 +1,8 @@
 name: Publish to nuget.org
 
-# 正式版を nuget.org に出すための workflow。今は発火しない（job の if: false）。
-# 使い始めるときは if を外し、Environment nuget-org と Secret NUGET_API_KEY を用意する。
+# 正式版を nuget.org に出すための workflow。今は発火しない。
+# リポジトリ変数 NUGET_ORG_PUBLISH_ENABLED が true のときだけ job が動く（今は未設定）。
+# 使い始めるときは、その変数と Environment nuget-org、Secret NUGET_API_KEY を用意する。
 on:
   workflow_dispatch:
     inputs:
@@ -20,7 +21,7 @@ permissions:
 
 jobs:
   publish:
-    if: false
+    if: vars.NUGET_ORG_PUBLISH_ENABLED == 'true'
     runs-on: ubuntu-24.04
     environment: nuget-org
     steps:
