@@ -1,0 +1,42 @@
+name: Publish to nuget.org
+
+# 正式版を nuget.org に出すための workflow。今は発火しない（job の if: false）。
+# 使い始めるときは if を外し、Environment nuget-org と Secret NUGET_API_KEY を用意する。
+on:
+  workflow_dispatch:
+    inputs:
+      source-repository:
+        description: 取り出すリポジトリ（owner/name）
+        required: true
+      source-ref:
+        description: タグ（例 v1.0.0）
+        required: true
+      project:
+        description: pack する csproj
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: false
+    runs-on: ubuntu-24.04
+    environment: nuget-org
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          repository: ${{ inputs.source-repository }}
+          ref: ${{ inputs.source-ref }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v5.0.0
+        with:
+          dotnet-version: 10.0.x
+      - name: pack
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: dotnet pack "$PROJECT" --configuration Release --output out
+      - name: nuget.org に push
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: dotnet nuget push "out/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json

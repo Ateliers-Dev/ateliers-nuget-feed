@@ -1,0 +1,31 @@
+name: Delete
+
+# 1つの ID とバージョンを削除する。確認欄に ID@バージョン を入れる。
+on:
+  workflow_dispatch:
+    inputs:
+      package-id:
+        description: 削除する ID
+        required: true
+      package-version:
+        description: 削除するバージョン
+        required: true
+      confirm:
+        description: 確認のため ID@バージョン を入れる
+        required: true
+
+concurrency:
+  group: nuget-feed-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  delete:
+    uses: Ateliers-Dev/template-nuget-feed/.github/workflows/sleet-feed.yml@v1
+    with:
+      operation: delete
+      package-id: ${{ inputs.package-id }}
+      package-version: ${{ inputs.package-version }}
+      confirm: ${{ inputs.confirm }}
