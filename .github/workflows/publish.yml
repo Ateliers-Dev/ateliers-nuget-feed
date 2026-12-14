@@ -1,6 +1,9 @@
 name: Publish
+run-name: Publish ${{ inputs.source-repository }}@${{ inputs.source-ref }}
 
 # 公開リポジトリのブランチかタグを取り出して pack し、フィードに公開する。
+# 手動実行のほか、Ateliers-Dev/ateliers-core の CI/CD Pipeline が v<版> のタグの push で
+# workflow_dispatch の API から起動する（docs/decisions.md「producer からの起動」）。
 on:
   workflow_dispatch:
     inputs:
@@ -11,7 +14,7 @@ on:
       source-ref:
         description: ブランチかタグ
         required: true
-        default: master
+        default: main
       project:
         description: pack する csproj
         required: true
