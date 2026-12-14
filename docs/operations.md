@@ -1,7 +1,7 @@
 # 運用手順
 
 - 作成日: 2026-12-13 15:15 (JST)
-- 更新日: 2026-12-15 14:30 (JST)
+- 更新日: 2026-12-15 16:30 (JST)
 - 作成者: リブラ（Claude Duet）
 
 Ateliers-Dev（このリポジトリ、`ateliers/`）と Atelier Yuu（Yuu503/atelier-yuu-nuget-feed、`atelier-yuu/`）で手順は同じです。以下はこのリポジトリの例で、Atelier Yuu 側ではフォルダ名を `atelier-yuu` に読み替えます。
@@ -23,11 +23,16 @@ Ateliers-Dev（このリポジトリ、`ateliers/`）と Atelier Yuu（Yuu503/at
 
 ### producer のタグで公開する
 
-Ateliers-Dev/ateliers-core では、`v<版>`（例 `v0.3.0-alpha.1`）のタグを push すると、その CI/CD Pipeline がテストと pack の確認のあとで、このリポジトリの Publish を起動します（source-ref はそのタグ、version はタグの版）。ここで手動で実行する必要はありません。
+Ateliers-Dev/ateliers-core では、`v<版>`（例 `v0.3.0-alpha.1`）のタグを push すると、その CI/CD Pipeline がテストと pack の確認のあとで、共通処理の reusable workflow を直接呼んでこのフィードに公開します（source-ref はそのタグ、version はタグの版）。このリポジトリの Publish は動きません。
 
-- 起動された実行は、Actions の一覧に `Publish Ateliers-Dev/ateliers-core@v0.3.0-alpha.1` のような名前で出る。結果はここで確かめる。
-- タグの版と csproj の `Version` が違う、タグのコミットが main にない、といった場合は producer 側で止まり、ここは起動されない。
-- 起動に使うトークンの作り方は ateliers-core の README「起動用トークンの設定」にある。判断の経緯は [決定記録](decisions.md) の「producer からの起動」。
+- 結果は ateliers-core の Actions の実行（job `publish-feed`）の Summary で確かめる。このリポジトリの Actions には出ない。
+- タグの版と csproj の `Version` が違う、タグのコミットが main にない、といった場合は公開の前に止まる。
+- R2 の資格情報は Ateliers-Dev の Organization secrets `NUGET_FEED_R2_*` から渡る。フィードのバケットだけに書ける producer 用のトークンで、このリポジトリの Environment `r2-production` のトークンとは別。判断の経緯は [決定記録](decisions.md) の「producer からの公開」。
+- producer はこのリポジトリの `feed.config.json` の写し（ateliers-core では `.github/nuget-feed.config.json`）を持つ。フォルダや接頭辞を変えるときは両方を直す。
+
+## nuget.org への正式版
+
+nuget.org への公開は、このリポジトリではなく producer 側で行います。ateliers-core では、そのリポジトリの **Publish to nuget.org**（`ci-cd-nuget.org.yml`、手動実行のみ）を使います。手順と API キーの置き場所は ateliers-core の README「パッケージの公開」にあります。
 
 ## 削除する
 
@@ -77,18 +82,26 @@ sleet unlock --config none
 
 ## 資格情報を更新する
 
-R2 の API トークンを作り直すとき（漏れた疑いがあるときも同じ）:
+R2 の API トークンは2つあります。作り直すとき（漏れた疑いがあるときも同じ）は、該当するほうを入れ替えます。
+
+フィード用（このリポジトリと Yuu503/atelier-yuu-nuget-feed の Environment `r2-production`）:
 
 1. Cloudflare の R2 で、新しいトークンを Object Read & Write、対象は `ateliers-nuget-feed` と `ateliers-nuget-feed-backup` の2つで作る。
 2. 両方のリポジトリの Environment `r2-production` で、`R2_ACCESS_KEY_ID` と `R2_SECRET_ACCESS_KEY` を新しい値に更新する。
 3. 両方のリポジトリで **Smoke test** を実行し、通ることを確かめる。
 4. Cloudflare で古いトークンを削除する。
 
+producer 用（Ateliers-Dev の Organization secrets）:
+
+1. Cloudflare の R2 で、新しいトークンを Object Read & Write、対象は `ateliers-nuget-feed` だけで作る。
+2. Ateliers-Dev の Settings → Secrets and variables → Actions で、Organization secrets の `NUGET_FEED_R2_ACCESS_KEY_ID` と `NUGET_FEED_R2_SECRET_ACCESS_KEY` を新しい値に更新する（Repository access は変えない）。
+3. Cloudflare で古いトークンを削除する。次の producer のタグの公開で動くことを確かめる。
+
 ## うまくいかないときの切り分け
 
 | 見えたこと | 原因として多いもの | 対処 |
 | --- | --- | --- |
-| 「Environment r2-production の Secret が足りません」 | Environment の Secret が欠けている、または呼び出し側の workflow で Secret を名前で渡していない | Environment の Secret 4件を確かめる。workflow の `secrets:` に4つとも書かれているか確かめる |
+| 「Environment r2-production の Secret が足りません」 | Environment の Secret が欠けている、または呼び出し側の workflow で Secret を名前で渡していない。producer からの公開では、Organization secrets `NUGET_FEED_R2_*` の Repository access にその producer が入っていない | Environment の Secret 4件を確かめる。workflow の `secrets:` に4つとも書かれているか確かめる。producer なら Organization secrets 4件の Repository access を確かめる |
 | 「R2_PUBLIC_BASE_URI は https:// で始まり / で終わる URL にしてください」 | 公開 URL の末尾の `/` が抜けている、またはフォルダ名まで入れている | r2.dev の URL を末尾 `/` 付き、フォルダなしで入れ直す |
 | 「このフィードに載せられない ID です」「ほかのフィード（…）にすでにあります」 | 接頭辞の取り決めに合わない ID、または Atelier Yuu 側に同じ ID がある | [接頭辞ルール](package-id-prefix-rules.md) を確かめる。同じ ID は両方に置かない |
 | 「すでに公開済みです」 | 同じ ID とバージョンが公開済み | 上書きはしないので、新しいバージョンで出す |
@@ -109,22 +122,8 @@ Atelier Yuu のフィード（Yuu503/atelier-yuu-nuget-feed）は、Ateliers-Dev
 - **パッケージ ID:** Atelier Yuu は `AtelierYuu.` と `Ateliers.` で始まる ID を置ける。Ateliers-Dev は `Ateliers.` だけ。同じ ID は両方に置かない（workflow が他方のフィードを見て拒否する）。
 - **依存の向き:** `Ateliers.` のパッケージは `AtelierYuu.` のパッケージに依存しない。依存は Atelier Yuu から Ateliers-Dev への一方向だけ。
 - **共通処理:** 両方とも ateliers-nuget-feed-workflows の `@v1` を使う。Atelier Yuu 側だけ別の版に固定することもできる。
-- **資格情報:** R2 のトークンは1つを両方の Environment `r2-production` に置いている。更新するときは両方とも入れ替え、両方で Smoke test を通す。
-- **実行の重なり:** 同じリポジトリの中は concurrency で1本ずつ、2つのリポジトリの間は Sleet のロックで1本ずつになる。定期バックアップは30分ずらしている（Ateliers-Dev 03:00、Atelier Yuu 03:30）。
+- **資格情報:** フィード用の R2 トークンは1つを両方の Environment `r2-production` に置いている。更新するときは両方とも入れ替え、両方で Smoke test を通す。Ateliers-Dev の producer 用トークン（Organization secrets）はバケット単位なので `atelier-yuu/` にも書けるが、producer は自分の `feed.config.json` の写しのフォルダにだけ公開する。
+- **実行の重なり:** 同じリポジトリの中は concurrency で1本ずつ、リポジトリの間（2つのフィードと producer）は Sleet のロックで1本ずつになる。定期バックアップは30分ずらしている（Ateliers-Dev 03:00、Atelier Yuu 03:30）。
 - **復元:** 復元はそれぞれ自分のフォルダだけを戻す。もう一方のフィードには影響しない。
 - **費用:** R2 の料金は Ateliers-Dev のバケットとしてまとめて扱う。無料枠（保存 10 GB/月など）を超えそうになったら、フォルダごとの使用量を見て相談する。
 - **独立するとき:** Atelier Yuu が自分のバケットを持つ場合は、`atelier-yuu/` をコピーし、公開 URL が変わることを利用側へ知らせる。それまで古いフォルダは消さない。
-
-## nuget.org への正式版
-
-**Publish to nuget.org** は置いてあるだけで動きません。job はリポジトリ変数 `NUGET_ORG_PUBLISH_ENABLED` が `true` のときだけ動きます。
-
-有効にする前にそろえること:
-
-1. **振り分けの決まり:** どのタグや版を nuget.org に出すかを決める（例: `v1.0.0` のようにプレリリース部分のない版だけ）。決めた内容を [決定記録](decisions.md) に足す。
-2. **API キー:** nuget.org で、出すパッケージ ID に絞った push 用のキーを有効期限付きで作る。以前のキー「Ateliers AI MCP Packages」は 2026-12-07 に期限切れになっている。
-3. **Environment `nuget-org`:** 作成して Secret `NUGET_API_KEY` を入れる。公開リポジトリなので、Required reviewers にユウさんを入れて、実行のたびに承認する形にできる。
-4. **ID の持ち主:** nuget.org でその ID の owner が Ateliers 側のアカウントになっているか確かめる。
-5. **利用側:** nuget.org と R2 の両方に同じ ID を置くなら、利用側の Package Source Mapping でその ID を両方のフィードに割り当てる。
-
-そろったら変数 `NUGET_ORG_PUBLISH_ENABLED` を `true` にし、まず1つのパッケージで試します。
