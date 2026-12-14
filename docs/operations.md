@@ -1,7 +1,7 @@
 # 運用手順
 
 - 作成日: 2026-12-13 15:15 (JST)
-- 更新日: 2026-12-13 22:35 (JST)
+- 更新日: 2026-12-15 14:30 (JST)
 - 作成者: リブラ（Claude Duet）
 
 Ateliers-Dev（このリポジトリ、`ateliers/`）と Atelier Yuu（Yuu503/atelier-yuu-nuget-feed、`atelier-yuu/`）で手順は同じです。以下はこのリポジトリの例で、Atelier Yuu 側ではフォルダ名を `atelier-yuu` に読み替えます。
@@ -11,7 +11,7 @@ Ateliers-Dev（このリポジトリ、`ateliers/`）と Atelier Yuu（Yuu503/at
 
 1. **Publish** を実行する。
    - source-repository: 取り出すリポジトリ（公開リポジトリだけ。例 `Ateliers-Dev/ateliers-core`）
-   - source-ref: ブランチかタグ（例 `master`）
+   - source-ref: ブランチかタグ（例 `main`）
    - project: pack する csproj のパス
    - version: 空なら csproj の版のプレリリース部分を外し、`-preview.<実行番号>` を付ける
 2. 実行結果の Summary に、公開した ID とバージョンが出る。匿名 restore の確認まで済んでいる。
@@ -20,6 +20,14 @@ Ateliers-Dev（このリポジトリ、`ateliers/`）と Atelier Yuu（Yuu503/at
 
 - ID が `Ateliers.` で始まらない、または Atelier Yuu 側に同じ ID がある
 - 同じ ID とバージョンがもうある（上書きはしない。新しいバージョンで出す）
+
+### producer のタグで公開する
+
+Ateliers-Dev/ateliers-core では、`v<版>`（例 `v0.3.0-alpha.1`）のタグを push すると、その CI/CD Pipeline がテストと pack の確認のあとで、このリポジトリの Publish を起動します（source-ref はそのタグ、version はタグの版）。ここで手動で実行する必要はありません。
+
+- 起動された実行は、Actions の一覧に `Publish Ateliers-Dev/ateliers-core@v0.3.0-alpha.1` のような名前で出る。結果はここで確かめる。
+- タグの版と csproj の `Version` が違う、タグのコミットが main にない、といった場合は producer 側で止まり、ここは起動されない。
+- 起動に使うトークンの作り方は ateliers-core の README「起動用トークンの設定」にある。判断の経緯は [決定記録](decisions.md) の「producer からの起動」。
 
 ## 削除する
 
