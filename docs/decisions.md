@@ -1,7 +1,7 @@
 # 決定記録
 
 - 作成日: 2026-12-13 20:00 (JST)
-- 更新日: 2026-12-15 16:30 (JST)
+- 更新日: 2026-12-15 02:05 (JST)
 - 作成者: リブラ（Claude Duet）
 
 R2＋Sleet の NuGet フィードを、旧正式設計（legacy-template-nuget-feed、legacy-ateliers-nuget-feed、legacy-atelier-yuu-nuget-feed、ateliers-poc-sleet の docs）から作り直したときの判断をまとめます。

@@ -1,7 +1,7 @@
 # エージェント向けの取り決め
 
 - 作成日: 2026-12-13 20:00 (JST)
-- 更新日: 2026-12-15 16:30 (JST)
+- 更新日: 2026-12-15 02:05 (JST)
 - 作成者: リブラ（Claude Duet）
 
 このリポジトリは、Ateliers-Dev の NuGet フィード（R2 バケット `ateliers-nuget-feed` の `ateliers/`）を操作する workflow を持ちます。処理の本体は [Ateliers-Dev/ateliers-nuget-feed-workflows](https://github.com/Ateliers-Dev/ateliers-nuget-feed-workflows) の `@v1` です。仕様はソースコードを正とし、判断の経緯は [docs/decisions.md](docs/decisions.md) にあります。

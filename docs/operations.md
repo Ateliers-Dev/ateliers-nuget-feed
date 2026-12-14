@@ -1,7 +1,7 @@
 # 運用手順
 
 - 作成日: 2026-12-13 15:15 (JST)
-- 更新日: 2026-12-15 16:30 (JST)
+- 更新日: 2026-12-15 02:05 (JST)
 - 作成者: リブラ（Claude Duet）
 
 Ateliers-Dev（このリポジトリ、`ateliers/`）と Atelier Yuu（Yuu503/atelier-yuu-nuget-feed、`atelier-yuu/`）で手順は同じです。以下はこのリポジトリの例で、Atelier Yuu 側ではフォルダ名を `atelier-yuu` に読み替えます。
