@@ -1,7 +1,7 @@
 # エージェント向けの取り決め
 
 - 作成日: 2026-12-13 20:00 (JST)
-- 更新日: 2026-12-13 21:05 (JST)
+- 更新日: 2026-12-15 16:30 (JST)
 - 作成者: リブラ（Claude Duet）
 
 このリポジトリは、Ateliers-Dev の NuGet フィード（R2 バケット `ateliers-nuget-feed` の `ateliers/`）を操作する workflow を持ちます。処理の本体は [Ateliers-Dev/ateliers-nuget-feed-workflows](https://github.com/Ateliers-Dev/ateliers-nuget-feed-workflows) の `@v1` です。仕様はソースコードを正とし、判断の経緯は [docs/decisions.md](docs/decisions.md) にあります。
@@ -15,12 +15,11 @@
 ## マージしてよい条件
 
 - ユウさんから作業を任されていて、CI（actionlint と feed.config.json の検証）が通っていれば、エージェントは自分の PR をマージしてよい。
-- `feed.config.json` の接頭辞やフォルダ、Environment の名前、定期実行の時刻を変える PR は、ユウさんに確認してからマージする。
-- `nuget-org.yml` を動く状態にする変更（変数 `NUGET_ORG_PUBLISH_ENABLED` を含む）は、[運用手順](docs/operations.md) の条件がそろってからユウさんが行う。
+- `feed.config.json` の接頭辞やフォルダ、Environment の名前、定期実行の時刻を変える PR は、ユウさんに確認してからマージする。接頭辞やフォルダを変えるときは、producer 側の写し（ateliers-core の `.github/nuget-feed.config.json`）も合わせる。
 
 ## 秘密値
 
-- R2 の資格情報と公開 URL は Environment `r2-production` の Secret にだけ置く。値をソース、ログ、PR、Issue、報告に書かない。値をユウさんに尋ねない。
+- R2 の資格情報と公開 URL は、このリポジトリでは Environment `r2-production` の Secret にだけ置く。producer 用の別トークンは Ateliers-Dev の Organization secrets `NUGET_FEED_R2_*` に置く（[決定記録](docs/decisions.md)「producer からの公開」）。値をソース、ログ、PR、Issue、報告に書かない。値をユウさんに尋ねない。
 - バケット名は秘密ではない（README に書いてよい）。
 
 ## 本番に触る操作
